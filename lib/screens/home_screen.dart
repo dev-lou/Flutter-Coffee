@@ -143,20 +143,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                             onTap: () =>
                                 context.push('/drink-detail', extra: d),
                             child: Center(
-                              child: ClipRect(
-                                child: DrinkScene3D(
-                                  key: ValueKey(d.id),
+                              child: SizedBox(
+                                width: MediaQuery.of(context).size.width * 1.4,
+                                height: MediaQuery.of(context).size.height * 0.62,
+                                child: ClipRect(
+                                  child: Center(
+                                    child: DrinkScene3D(
+                                      key: ValueKey(d.id),
                                 drink: d,
                                 breathe: breathe,
                                 morphT: isActive
                                     ? (_morphController?.morphT ?? 1.0)
                                     : 0.0,
-                                width: MediaQuery.of(context).size.width,
-                                height: MediaQuery.of(context).size.height * 0.62,
+                                      width: MediaQuery.of(context).size.width,
+                                      height: MediaQuery.of(context).size.height * 0.62,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        );
+                          );
                       },
                     ),
                   ),

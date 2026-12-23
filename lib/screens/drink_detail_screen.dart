@@ -267,12 +267,20 @@ class _DrinkDetailScreenState extends ConsumerState<DrinkDetailScreen>
                         width: double.infinity,
                         height: sceneH,
                         child: ClipRect(
-                          child: DrinkScene3D(
-                            drink: drink,
-                          breathe: _breatheController.value,
-                          morphT: _entryController.value,
-                          width: screenW,
-                          height: sceneH,
+                          child: Center(
+                            child: SizedBox(
+                              width: screenW * 1.4,
+                              height: sceneH,
+                              child: Center(
+                                child: DrinkScene3D(
+                                  drink: drink,
+                                  breathe: _breatheController.value,
+                                  morphT: _entryController.value,
+                                  width: screenW,
+                                  height: sceneH,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),

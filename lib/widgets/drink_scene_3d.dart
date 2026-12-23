@@ -141,16 +141,16 @@ class _SplashLayer extends StatelessWidget {
     return Opacity(
       opacity: (morph * morph).clamp(0.0, 1.0),
       child: OverflowBox(
-        maxWidth: w * 1.4,
+        maxWidth: w * 1.2,
         maxHeight: h * 1.0,
         child: Transform.translate(
-          offset: Offset(-w * 0.06, -h * 0.07 + parallax),
+          offset: Offset(0, -h * 0.04 + parallax),
           child: Transform.scale(
             scale: scale,
             child: _FadeEdgeImage(
               path: drink.splashPath,
-              width: w * 1.18,
-              height: h * 0.82,
+              width: w * 1.0,
+              height: h * 0.75,
               // No blur filter here: blurred layers on web can leak a 1px
               // edge line while the layer moves.
               blur: 0,
@@ -380,7 +380,7 @@ class _FadeEdgeImage extends StatelessWidget {
       blendMode: BlendMode.dstIn,
       shaderCallback: (Rect bounds) => const RadialGradient(
         colors: [Colors.white, Colors.white, Colors.transparent],
-        stops: [0.0, 0.62, 1.0],
+        stops: [0.0, 0.78, 1.0],
       ).createShader(bounds),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
