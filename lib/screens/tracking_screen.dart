@@ -109,13 +109,23 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       parent: _staggerController,
                       curve: const Interval(0.0, 0.4),
                     ),
-                    child: Text(
-                      'ORDER TRACKING',
-                      style: AppFonts.heading(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.02,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'ORDER TRACKING',
+                          style: AppFonts.heading(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.02,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.history_rounded),
+                          color: _accent,
+                          onPressed: () => context.go('/history'),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 6),

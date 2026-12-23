@@ -5,6 +5,7 @@ import 'package:brew_and_co/screens/home_screen.dart';
 import 'package:brew_and_co/screens/menu_screen.dart';
 import 'package:brew_and_co/screens/order_screen.dart';
 import 'package:brew_and_co/screens/tracking_screen.dart';
+import 'package:brew_and_co/screens/order_history_screen.dart';
 import 'package:brew_and_co/screens/loyalty_screen.dart';
 import 'package:brew_and_co/screens/drink_detail_screen.dart';
 import 'package:brew_and_co/models/drink_model.dart';
@@ -24,6 +25,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/loyalty',
       builder: (context, state) => const LoyaltyScreen(),
+    ),
+    GoRoute(
+      path: '/history',
+      builder: (context, state) => const OrderHistoryScreen(),
     ),
     GoRoute(
       path: '/drink-detail',
