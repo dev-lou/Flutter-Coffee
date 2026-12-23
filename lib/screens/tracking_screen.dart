@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/order_provider.dart';
+import '../models/order_model.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/app_button.dart';
@@ -40,10 +41,36 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
 
   void _startCountdown() {
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final order = ref.read(activeOrderProvider).value;
+      if (order == null) return;
       if (_remainingSeconds > 0) {
         setState(() => _remainingSeconds--);
       }
+      _advanceStatus(order);
     });
+  }
+
+  Future<void> _advanceStatus(OrderModel order) async {
+    final total = order.estimatedMinutes * 60;
+    if (total <= 0) return;
+    final elapsed = total - _remainingSeconds;
+    String next;
+    if (_remainingSeconds <= 0) {
+      next = 'delivered';
+    } else if (elapsed >= (total * 0.5).round()) {
+      next = 'on_the_way';
+    } else if (elapsed >= (total * 0.25).round()) {
+      next = 'brewing';
+    } else {
+      next = 'confirmed';
+    }
+    if (next != order.status) {
+      try {
+        await ref
+            .read(ordersRepositoryProvider)
+            .updateOrderStatus(order.orderId, next);
+      } catch (_) {}
+    }
   }
 
   @override

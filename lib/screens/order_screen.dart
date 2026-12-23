@@ -311,6 +311,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
           .toList(),
       totalAmount: cart.total,
       pointsEarned: cart.pointsEarned,
+      status: 'confirmed',
       deliveryType: cart.deliveryType,
       paymentMethod: cart.paymentMethod,
       barista: 'Alex',
