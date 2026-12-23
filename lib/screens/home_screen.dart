@@ -126,92 +126,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               Positioned.fill(
                 child: Stack(
                   children: [
-                    // Cup area — expanded full screen, rendered first so text can be on top or text behind?
-                  // User wants cup overlapping text. So we render Bottom section FIRST.
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Dot indicators
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(drinks.length, (index) {
-                            final isActive = index == ci;
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 350),
-                              curve: Curves.easeInOut,
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              width: isActive ? 28 : 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? AppTheme.accent
-                                    : AppTheme.border,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            );
-                          }),
-                        ),
-                        const SizedBox(height: 12),
-                        // Drink info
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeIn,
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.15),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: _DrinkInfo(
-                            key: ValueKey(drink.id),
-                            drink: drink,
-                            colors: colors,
-                            onTapDetails: () =>
-                                context.push('/drink-detail', extra: drink),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
-                  ),
+                    // Cup PageView rendered FIRST (behind) so text stays on top.
+                    Positioned.fill(
+                      bottom: MediaQuery.of(context).size.height * 0.28,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: drinks.length,
+                        onPageChanged: (i) => _onPageChanged(i, drinks),
+                        physics: const BouncingScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final d = drinks[index];
+                          final isActive = index == ci;
+                          final breathe = _morphController?.breathe ?? 0;
 
-                  // Cup PageView rendered OVER the text
-                  Positioned.fill(
-                    bottom: MediaQuery.of(context).size.height * 0.28,
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: drinks.length,
-                      onPageChanged: (i) => _onPageChanged(i, drinks),
-                      physics: const BouncingScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final d = drinks[index];
-                        final isActive = index == ci;
-                        final breathe = _morphController?.breathe ?? 0;
-
-                        return GestureDetector(
-                          onTap: () =>
-                              context.push('/drink-detail', extra: d),
-                          child: Center(
-                            child: DrinkScene3D(
-                              key: ValueKey(d.id),
-                              drink: d,
-                              breathe: breathe,
-                              morphT: isActive
-                                  ? (_morphController?.morphT ?? 1.0)
-                                  : 0.0,
-                              width: MediaQuery.of(context).size.width,
-                              height: MediaQuery.of(context).size.height * 0.62,
+                          return GestureDetector(
+                            onTap: () =>
+                                context.push('/drink-detail', extra: d),
+                            child: Center(
+                              child: ClipRect(
+                                child: DrinkScene3D(
+                                  key: ValueKey(d.id),
+                                drink: d,
+                                breathe: breathe,
+                                morphT: isActive
+                                    ? (_morphController?.morphT ?? 1.0)
+                                    : 0.0,
+                                width: MediaQuery.of(context).size.width,
+                                height: MediaQuery.of(context).size.height * 0.62,
+                              ),
                             ),
                           ),
                         );
@@ -219,7 +161,66 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                   ),
 
-                  // Header
+                    // Bottom text layered in FRONT so the cup image cannot hide it.
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Dot indicators
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(drinks.length, (index) {
+                              final isActive = index == ci;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 350),
+                                curve: Curves.easeInOut,
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                width: isActive ? 28 : 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? AppTheme.accent
+                                      : AppTheme.border,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              );
+                            }),
+                          ),
+                          const SizedBox(height: 12),
+                          // Drink info
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.15),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: _DrinkInfo(
+                              key: ValueKey(drink.id),
+                              drink: drink,
+                              colors: colors,
+                              onTapDetails: () =>
+                                  context.push('/drink-detail', extra: drink),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
+
+                    // Header
                   Positioned(
                     top: 8,
                     left: 0,
