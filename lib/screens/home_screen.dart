@@ -174,11 +174,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       right: 0,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Dot indicators
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(drinks.length, (index) {
+                                children: [
+          // Dot indicators (non-interactive so swipes pass through)
+          IgnorePointer(
+            ignoring: true,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(drinks.length, (index) {
                               final isActive = index == ci;
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 350),
@@ -195,7 +197,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               );
                             }),
                           ),
-                          const SizedBox(height: 12),
+                        ),
+                        const SizedBox(height: 12),
                           // Drink info
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 300),
@@ -364,9 +367,14 @@ class _DrinkInfo extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
         children: [
-          // Drink name - serif font for luxury
-          Text(
-            drink.name,
+          // Text content ignores pointers so swipes pass through to the cup.
+          IgnorePointer(
+            ignoring: true,
+            child: Column(
+              children: [
+                // Drink name - serif font for luxury
+                Text(
+                  drink.name,
             style: AppFonts.heading(
               fontSize: 32,
               fontWeight: FontWeight.w700,
@@ -443,6 +451,9 @@ class _DrinkInfo extends StatelessWidget {
               );
             }).toList(),
           ),
+          ],
+        ),
+        ),
           const SizedBox(height: 16),
 
           // Primary pill button
