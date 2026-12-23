@@ -192,8 +192,8 @@ class _CupLayer extends StatelessWidget {
             tag: 'drink-cup-${drink.id}',
             child: _FadeEdgeImage(
               path: drink.cupPath,
-              width: w * 0.70,
-              height: h * 0.70,
+              width: w * 1.0,
+              height: h * 0.90,
               blur: 0, // cup is in razor-sharp focus
             ),
           ),
@@ -380,7 +380,7 @@ class _FadeEdgeImage extends StatelessWidget {
       blendMode: BlendMode.dstIn,
       shaderCallback: (Rect bounds) => const RadialGradient(
         colors: [Colors.white, Colors.white, Colors.transparent],
-        stops: [0.0, 0.78, 1.0],
+        stops: [0.0, 0.96, 1.0],
       ).createShader(bounds),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
