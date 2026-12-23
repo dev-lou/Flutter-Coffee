@@ -1,10 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../core/theme/app_theme.dart';
 
-const _accent = Color(0xFFC8860A);
-const _bg = Color(0xFF13131A);
-
+/// Editorial Sky bottom navigation, light mode.
+/// White floating panel, hairline border, soft shadow, cobalt active state.
 class BottomNav extends StatelessWidget {
   final int currentIndex;
   const BottomNav({super.key, required this.currentIndex});
@@ -21,35 +20,41 @@ class BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The margin ensures it floats and SafeArea handles iPhones
     return SafeArea(
       bottom: true,
       child: Padding(
-        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 20, top: 4),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(40), // Super curved pill
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
             child: Container(
-              height: 64, // Sufficient height for expanding pills
-              decoration: BoxDecoration(
-                color: _bg.withValues(alpha: 0.85),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 1,
+          height: 70,
+          decoration: BoxDecoration(
+            color: AppTheme.card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppTheme.border),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0E1A2B).withValues(alpha: 0.10),
+                blurRadius: 32,
+                spreadRadius: -8,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+          child: Row(
+            children: List.generate(_items.length, (i) {
+              return Expanded(
+                child: _NavButton(
+                  item: _items[i],
+                  route: _routes[i],
+                  isActive: currentIndex == i,
                 ),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(_items.length, (i) {
-                  return _NavButton(
-                    item: _items[i],
-                    route: _routes[i],
-                    isActive: currentIndex == i,
-                  );
-                }),
-              ),
+              );
+            }),
+          ),
             ),
           ),
         ),
@@ -78,73 +83,51 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.go(route),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal: isActive ? 16 : 10,
-          vertical: 12,
-        ),
-        decoration: BoxDecoration(
-          color: isActive ? _accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(40),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: _accent.withValues(alpha: 0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  )
-                ]
-              : [],
-        ),
-        // Use Row wrapped in AnimatedSize or flexible configuration
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-              child: Icon(
-                isActive ? item.activeIcon : item.icon,
-                key: ValueKey(isActive),
-                color: isActive ? const Color(0xFF13131A) : Colors.white.withValues(alpha: 0.35),
-                size: 24,
-              ),
-            ),
-            // The expanding inner label logic
-            AnimatedSize(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.centerLeft,
-              child: SizedBox(
-                // When inactive, width=0, when active, natural width
-                width: isActive ? null : 0,
-                child: Padding(
-                  padding: EdgeInsets.only(left: isActive ? 6.0 : 0.0),
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 250),
-                    opacity: isActive ? 1.0 : 0.0,
-                    child: Text(
-                      item.label,
-                      style: const TextStyle(
-                        color: Color(0xFF13131A),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        letterSpacing: -0.2,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                    ),
-                  ),
+    final color = isActive ? AppTheme.accent : AppTheme.mutedFg;
+
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: item.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => context.go(route),
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: AppCurve.easeOut,
+          decoration: BoxDecoration(
+            color: isActive ? AppTheme.accentSoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
+                child: Icon(
+                  isActive ? item.activeIcon : item.icon,
+                  key: ValueKey(isActive),
+                  color: color,
+                  size: 21,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 5),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 250),
+                curve: AppCurve.easeOut,
+                style: AppFonts.label(
+                  fontSize: 10,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  color: color,
+                  letterSpacing: 0.1,
+                ),
+                child: Text(item.label, maxLines: 1, overflow: TextOverflow.clip),
+              ),
+            ],
+          ),
         ),
       ),
     );

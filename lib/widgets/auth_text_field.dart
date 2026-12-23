@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 
 class AuthTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -26,9 +27,13 @@ class AuthTextField extends StatelessWidget {
       controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white),
+      style: AppFonts.button(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: AppTheme.foreground,
+      ),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label.toUpperCase(),
         hintText: hint,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
+import '../core/theme/app_theme.dart';
+import '../models/user_model.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -79,19 +81,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     });
   }
 
-  void _checkAuth() {
-    final authState = ref.read(authStateProvider);
-    authState.when(
-      data: (user) {
-        if (user != null) {
-          context.go('/');
-        } else {
-          context.go('/auth');
-        }
-      },
-      loading: () => context.go('/auth'),
-      error: (_, _) => context.go('/auth'),
-    );
+  Future<void> _checkAuth() async {
+    UserModel? user;
+    try {
+      // Wait for the local SQLite session to load before routing.
+      user = await ref.read(authStateProvider.future);
+    } catch (_) {
+      user = null;
+    }
+    if (!mounted) return;
+    context.go(user != null ? '/' : '/auth');
   }
 
   @override
@@ -104,7 +103,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D16),
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           // Background Signal Rings
@@ -115,7 +114,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 return CustomPaint(
                   painter: _RipplePainter(
                     animation: _rippleController.value,
-                    color: const Color(0xFFC8860A),
+                    color: AppTheme.accent,
                   ),
                 );
               },
@@ -135,7 +134,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         center: Alignment.center,
                         radius: 1.5,
                         colors: [
-                          const Color(0xFFC8860A),
+                          AppTheme.accent,
                           Colors.transparent,
                         ],
                       ),
@@ -166,7 +165,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFC8860A).withValues(alpha: 0.15),
+                                color: AppTheme.accent.withValues(alpha: 0.15),
                                 blurRadius: 40,
                                 spreadRadius: 10,
                               ),
@@ -194,14 +193,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       opacity: _logoFade.value,
                       child: Transform.translate(
                         offset: Offset(0, _textSlide.value),
-                        child: const Text(
+                        child: Text(
                           'LOU.',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 42,
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'serif',
-                            letterSpacing: 3,
+                          style: AppFonts.heading(
+                            fontSize: 44,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.foreground,
+                            letterSpacing: 8,
+                            height: 1.0,
                           ),
                         ),
                       ),
@@ -219,11 +218,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       opacity: _subtitleFade.value,
                       child: Text(
                         'ELEVATING YOUR DAILY BREW',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          fontSize: 12,
-                          letterSpacing: 4,
-                          fontWeight: FontWeight.w600,
+                        style: AppFonts.label(
+                          fontSize: 10,
+                          color: AppTheme.mutedFg,
+                          letterSpacing: 3.2,
                         ),
                       ),
                     );

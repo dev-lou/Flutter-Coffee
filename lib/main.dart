@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
+import 'widgets/editorial_backdrop.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Supabase.initialize(
-    url: 'https://fxroyjikzszqdcucggah.supabase.co',
-    anonKey:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4cm95amlrenN6cWRjdWNnZ2FoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2Njk3NjYsImV4cCI6MjA5MDI0NTc2Nn0.yNkQAheNF3nB7PEzM5sXwFx_uFwLSbx7NryxXhtO17U',
-  );
-
   runApp(const ProviderScope(child: BrewAndCo()));
 }
 
@@ -24,8 +17,18 @@ class BrewAndCo extends StatelessWidget {
     return MaterialApp.router(
       title: 'LOU.',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       routerConfig: appRouter,
+      // Shared textured canvas + centered app shell capped at 640px so the
+      // layout stays phone-proportioned on tablets and desktops.
+      builder: (context, child) => EditorialBackdrop(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
+      ),
     );
   }
 }

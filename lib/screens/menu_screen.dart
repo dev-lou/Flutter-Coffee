@@ -63,13 +63,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
       extendBody: true,
       bottomNavigationBar: const BottomNav(currentIndex: 1),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.3),
-            radius: 1.6,
-            colors: [Color(0xFF12101A), Color(0xFF0A0A14)],
-          ),
-        ),
+        decoration: const BoxDecoration(color: Colors.transparent),
         child: SafeArea(
           child: Stack(
             children: [
@@ -108,15 +102,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                             width: 38,
                             height: 38,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.06),
-                              ),
+                              color: AppTheme.card,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: AppTheme.border),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.close_rounded,
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: AppTheme.foreground,
                               size: 20,
                             ),
                           ),
@@ -158,18 +150,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.coffee_outlined,
                                     size: 48,
-                                    color: Colors.white.withValues(alpha: 0.1),
+                                    color: AppTheme.border,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Nothing here yet',
                                     style: AppFonts.body(
                                       fontSize: 13,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.3),
+                                      color: AppTheme.mutedFg,
                                     ),
                                   ),
                                 ],
@@ -179,15 +170,21 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                         else
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: GridView.builder(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                // Card height scales with width so the cup area
+                                // stays balanced from small phones to tablets.
+                                final cardWidth =
+                                    (constraints.maxWidth - 14) / 2;
+                                return GridView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                  SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 2,
                                     mainAxisSpacing: 16,
                                     crossAxisSpacing: 14,
-                                    childAspectRatio: 0.62,
+                                    mainAxisExtent: cardWidth * 0.8 + 108,
                                   ),
                               itemCount: filtered.length,
                               itemBuilder: (context, index) {
@@ -240,6 +237,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                   ),
                                 );
                               },
+                            );
+                              },
                             ),
                           ),
 
@@ -278,33 +277,20 @@ class _HeroBanner extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: screenWidth,
-        height: 210,
+        height: (MediaQuery.of(context).size.width * 0.58).clamp(
+          200.0,
+          300.0,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colors.bgFrom,
-              colors.bgTo,
-              colors.accent.withValues(alpha: 0.08),
-            ],
-            stops: const [0.0, 0.6, 1.0],
-          ),
-          border: Border.all(
-            color: colors.accent.withValues(alpha: 0.15),
-            width: 1,
-          ),
+          gradient: AppTheme.flavorWash(colors.accent, strength: 0.24),
+          border: Border.all(color: AppTheme.border, width: 1),
           boxShadow: [
             BoxShadow(
-              color: colors.accent.withValues(alpha: 0.12),
+              color: const Color(0xFF0E1A2B).withValues(alpha: 0.08),
               blurRadius: 30,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              spreadRadius: -14,
+              offset: const Offset(0, 16),
             ),
           ],
         ),
@@ -314,7 +300,7 @@ class _HeroBanner extends StatelessWidget {
             // Subtle geometric overlay
             Positioned.fill(
               child: GeometricPatternBackground(
-                color: colors.accent,
+                color: AppTheme.accent,
                 opacity: 0.03,
               ),
             ),
@@ -330,8 +316,8 @@ class _HeroBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      colors.accent.withValues(alpha: 0.2),
-                      colors.accent.withValues(alpha: 0.05),
+                      AppTheme.accent.withValues(alpha: 0.14),
+                      AppTheme.accent.withValues(alpha: 0.04),
                       Colors.transparent,
                     ],
                     stops: const [0.0, 0.4, 1.0],
@@ -368,18 +354,14 @@ class _HeroBanner extends StatelessWidget {
                         Text(
                           drink.subTitle,
                           style: AppFonts.body(
-                            fontSize: 13,
-                            color: Colors.white.withValues(alpha: 0.5),
-                            letterSpacing: 0.5,
+                            fontSize: 14,
+                            color: AppTheme.mutedFg,
                           ),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           '₱${drink.price['S']?.toStringAsFixed(0) ?? '0'}',
-                          style: AppFonts.price(
-                            fontSize: 22,
-                            color: colors.accent,
-                          ),
+                          style: AppFonts.price(fontSize: 22),
                         ),
                       ],
                     ),
@@ -442,27 +424,22 @@ class _HeroBanner extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: colors.accent.withValues(alpha: 0.25),
-                  ),
+                  color: AppTheme.card,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.border),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.star_rounded,
-                      color: colors.accent,
+                      color: AppTheme.accent,
                       size: 14,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       drink.rating.toStringAsFixed(1),
-                      style: AppFonts.price(
-                        fontSize: 13,
-                        color: colors.accent,
-                      ),
+                      style: AppFonts.price(fontSize: 13),
                     ),
                   ],
                 ),

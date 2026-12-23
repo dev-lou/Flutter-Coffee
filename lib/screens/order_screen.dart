@@ -7,9 +7,11 @@ import '../providers/cart_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/order_provider.dart';
 import '../repositories/user_repository.dart';
+import '../core/theme/app_theme.dart';
 import '../widgets/bottom_nav.dart';
+import '../widgets/app_button.dart';
 
-const _accent = Color(0xFFC8860A);
+const _accent = AppTheme.accentDefault;
 
 class OrderScreen extends ConsumerStatefulWidget {
   const OrderScreen({super.key});
@@ -54,13 +56,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Your Order',
-                    style: TextStyle(
-                      color: Colors.white,
+                  Text(
+                    'YOUR ORDER',
+                    style: AppFonts.heading(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
-                      fontFamily: 'serif',
+                      letterSpacing: -0.02,
                     ),
                   ),
                   if (cart.items.isNotEmpty)
@@ -121,7 +122,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
                               background: Container(
                                 margin: const EdgeInsets.only(bottom: 12),
                                 decoration: BoxDecoration(
-                                  color: Colors.redAccent.withValues(
+                                  color: AppTheme.danger.withValues(
                                     alpha: 0.15,
                                   ),
                                   borderRadius: BorderRadius.circular(16),
@@ -130,7 +131,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
                                 padding: const EdgeInsets.only(right: 24),
                                 child: const Icon(
                                   Icons.delete_outline_rounded,
-                                  color: Colors.redAccent,
+                                  color: AppTheme.danger,
                                   size: 24,
                                 ),
                               ),
@@ -219,9 +220,17 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _accent.withValues(alpha: 0.12)),
+                    color: AppTheme.card,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.border),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0E1A2B).withValues(alpha: 0.05),
+                        blurRadius: 20,
+                        spreadRadius: -12,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -237,7 +246,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
                           Text(
                             'Points you\'ll earn',
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: AppTheme.foreground.withValues(alpha: 0.5),
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -267,48 +276,10 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
               // Animated total + button
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 400),
-                  curve: Curves.easeOutCubic,
-                  width: double.infinity,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: const LinearGradient(
-                      colors: [_accent, Color(0xFFE09A10)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _accent.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _placeOrder(context, ref),
-                      child: Center(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          transitionBuilder: (child, anim) =>
-                              FadeTransition(opacity: anim, child: child),
-                          child: Text(
-                            'Place Order  •  ₱${cart.total.toStringAsFixed(0)}',
-                            key: ValueKey(cart.total),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                child: AppButton(
+                  expand: true,
+                  label: 'Place Order  •  ₱${cart.total.toStringAsFixed(0)}',
+                  onTap: () => _placeOrder(context, ref),
                 ),
               ),
             ],
@@ -369,7 +340,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to place order: $e'),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppTheme.danger,
           ),
         );
       }
@@ -441,7 +412,7 @@ class _EmptyCartState extends State<_EmptyCart>
             child: const Text(
               'Your cart is empty',
               style: TextStyle(
-                color: Colors.white,
+                color: AppTheme.foreground,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -456,7 +427,7 @@ class _EmptyCartState extends State<_EmptyCart>
             child: Text(
               'Browse our menu and add your favorites',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: AppTheme.foreground.withValues(alpha: 0.35),
                 fontSize: 13,
               ),
             ),
@@ -467,27 +438,10 @@ class _EmptyCartState extends State<_EmptyCart>
               parent: _c,
               curve: const Interval(0.6, 1.0),
             ),
-            child: GestureDetector(
+            child: AppButton(
+              variant: AppButtonVariant.secondary,
+              label: 'Browse Menu',
               onTap: () => context.go('/menu'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _accent.withValues(alpha: 0.25)),
-                ),
-                child: const Text(
-                  'Browse Menu',
-                  style: TextStyle(
-                    color: _accent,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
             ),
           ),
         ],
@@ -509,11 +463,17 @@ class _CartItemCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: item.flavorColors.accent.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: item.flavorColors.accent.withValues(alpha: 0.1),
-        ),
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0E1A2B).withValues(alpha: 0.05),
+            blurRadius: 20,
+            spreadRadius: -12,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -523,13 +483,11 @@ class _CartItemCard extends ConsumerWidget {
             height: 56,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
+              border: Border.all(color: AppTheme.border),
+              gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  item.flavorColors.liquidTop,
-                  item.flavorColors.liquidBot,
-                ],
+                colors: [AppTheme.muted, AppTheme.border],
               ),
             ),
           ),
@@ -542,7 +500,7 @@ class _CartItemCard extends ConsumerWidget {
                 Text(
                   item.name,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppTheme.foreground,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -551,7 +509,7 @@ class _CartItemCard extends ConsumerWidget {
                 Text(
                   '${item.size}  •  ₱${item.price.toStringAsFixed(0)}',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: AppTheme.foreground.withValues(alpha: 0.4),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -572,13 +530,13 @@ class _CartItemCard extends ConsumerWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
+                    color: AppTheme.foreground.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
                     Icons.remove,
                     size: 16,
-                    color: Colors.white70,
+                    color: AppTheme.mutedFg,
                   ),
                 ),
               ),
@@ -593,7 +551,7 @@ class _CartItemCard extends ConsumerWidget {
                     key: ValueKey(item.quantity),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppTheme.foreground,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -610,13 +568,13 @@ class _CartItemCard extends ConsumerWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: item.flavorColors.accent.withValues(alpha: 0.12),
+                    color: AppTheme.accentSoft,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.add,
                     size: 16,
-                    color: item.flavorColors.accent,
+                    color: AppTheme.accent,
                   ),
                 ),
               ),
@@ -652,15 +610,11 @@ class _PremiumToggleChip extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? _accent.withValues(alpha: 0.12)
-              : Colors.white.withValues(alpha: 0.03),
+          color: isSelected ? AppTheme.cardHover : AppTheme.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected
-                ? _accent.withValues(alpha: 0.35)
-                : Colors.white.withValues(alpha: 0.06),
-            width: isSelected ? 1.2 : 0.8,
+            color: isSelected ? _accent : AppTheme.border,
+            width: isSelected ? 1.4 : 1.0,
           ),
           boxShadow: isSelected
               ? [
@@ -680,18 +634,14 @@ class _PremiumToggleChip extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 16,
-                color: isSelected
-                    ? _accent
-                    : Colors.white.withValues(alpha: 0.35),
+                color: isSelected ? _accent : AppTheme.mutedFg,
               ),
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isSelected
-                    ? _accent
-                    : Colors.white.withValues(alpha: 0.35),
+                color: isSelected ? _accent : AppTheme.mutedFg,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

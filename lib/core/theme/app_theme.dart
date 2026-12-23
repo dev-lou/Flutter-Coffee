@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Editorial Sky design system, light mode.
+/// Rules and tokens live in design-system/DESIGN_SYSTEM.md and tokens.css.
+///
+/// Type voices:
+/// - Bricolage Grotesque: display, UI, numbers, labels
+/// - Newsreader: long editorial copy only
+/// - IBM Plex Mono: tiny uppercase eyebrow labels only
+/// - Anybody Italic: one accent word only
+
 class AppSpacing {
   static const double xs = 4.0;
   static const double sm = 8.0;
@@ -19,6 +28,7 @@ class AppDuration {
 }
 
 class AppCurve {
+  static const easeOut = Cubic(0.16, 1, 0.3, 1);
   static const easeOutCubic = Cubic(0.33, 1, 0.68, 1);
   static const easeInOutQuart = Cubic(0.76, 0, 0.24, 1);
   static const springy = Cubic(0.175, 0.885, 0.32, 1.275);
@@ -33,31 +43,34 @@ class AppShadows {
     ),
   ];
 
+  /// Long, soft, low-opacity shadow tinted navy.
   static List<BoxShadow> card = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.3),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
+      color: const Color(0xFF0E1A2B).withValues(alpha: 0.08),
+      blurRadius: 36,
+      spreadRadius: -18,
+      offset: const Offset(0, 20),
     ),
   ];
 
   static List<BoxShadow> button(Color color) => [
     BoxShadow(
-      color: color.withValues(alpha: 0.25),
-      blurRadius: 20,
+      color: color.withValues(alpha: 0.22),
+      blurRadius: 16,
       offset: const Offset(0, 6),
     ),
   ];
 }
 
 class AppFonts {
+  /// Display heading: Bricolage Grotesque.
   static TextStyle heading({
     double fontSize = 28,
-    FontWeight fontWeight = FontWeight.w600,
-    Color color = Colors.white,
-    double letterSpacing = -0.3,
-    double height = 1.2,
-  }) => GoogleFonts.cormorantGaramond(
+    FontWeight fontWeight = FontWeight.w700,
+    Color color = AppTheme.foreground,
+    double letterSpacing = -0.02,
+    double height = 1.08,
+  }) => GoogleFonts.bricolageGrotesque(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
@@ -65,13 +78,14 @@ class AppFonts {
     height: height,
   );
 
+  /// UI body text: Bricolage Grotesque.
   static TextStyle body({
     double fontSize = 14,
     FontWeight fontWeight = FontWeight.w400,
-    Color color = Colors.white,
+    Color color = AppTheme.foreground,
     double letterSpacing = 0.0,
     double height = 1.5,
-  }) => GoogleFonts.plusJakartaSans(
+  }) => GoogleFonts.bricolageGrotesque(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
@@ -79,208 +93,341 @@ class AppFonts {
     height: height,
   );
 
+  /// Numbers and prices: Bricolage Grotesque, bold.
   static TextStyle price({
     double fontSize = 20,
     FontWeight fontWeight = FontWeight.w700,
-    Color color = Colors.white,
-    double letterSpacing = -0.5,
-  }) => GoogleFonts.spaceGrotesk(
+    Color color = AppTheme.foreground,
+    double letterSpacing = -0.01,
+  }) => GoogleFonts.bricolageGrotesque(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
     letterSpacing: letterSpacing,
   );
 
+  /// Small UI labels, chips, tags: Bricolage Grotesque, semibold.
   static TextStyle label({
     double fontSize = 12,
     FontWeight fontWeight = FontWeight.w600,
-    Color color = Colors.white,
-    double letterSpacing = 1.5,
-  }) => GoogleFonts.plusJakartaSans(
+    Color color = AppTheme.foreground,
+    double letterSpacing = 0.2,
+  }) => GoogleFonts.bricolageGrotesque(
     fontSize: fontSize,
     fontWeight: fontWeight,
     color: color,
     letterSpacing: letterSpacing,
+  );
+
+  /// Tiny uppercase eyebrow or meta label: IBM Plex Mono.
+  static TextStyle mono({
+    double fontSize = 10,
+    FontWeight fontWeight = FontWeight.w500,
+    Color color = AppTheme.mutedFg,
+    double letterSpacing = 1.4,
+  }) => GoogleFonts.ibmPlexMono(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
+
+  /// Long editorial copy: Newsreader.
+  static TextStyle editorial({
+    double fontSize = 15,
+    FontWeight fontWeight = FontWeight.w400,
+    Color color = AppTheme.mutedFg,
+    double letterSpacing = 0.0,
+    double height = 1.55,
+  }) => GoogleFonts.newsreader(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    letterSpacing: letterSpacing,
+    height: height,
+  );
+
+  /// Button and control text: Bricolage Grotesque, semibold.
+  static TextStyle button({
+    double fontSize = 15,
+    FontWeight fontWeight = FontWeight.w600,
+    Color color = AppTheme.foreground,
+    double letterSpacing = -0.005,
+  }) => GoogleFonts.bricolageGrotesque(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    letterSpacing: letterSpacing,
+  );
+
+  /// Expressive italic accent for 1 to 3 words: Anybody Italic.
+  static TextStyle accent({
+    double fontSize = 28,
+    FontWeight fontWeight = FontWeight.w800,
+    Color color = AppTheme.accent,
+    double letterSpacing = -0.03,
+    double height = 1.0,
+  }) => GoogleFonts.anybody(
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    fontStyle: FontStyle.italic,
+    color: color,
+    letterSpacing: letterSpacing,
+    height: height,
   );
 }
 
 class AppTheme {
-  static const Color bgDark = Color(0xFF0A0A14);
-  static const Color bgDeepNavy = Color(0xFF080816);
-  static const Color bgCard = Color(0x0DFFFFFF);
-  static const Color bgCardElevated = Color(0x15FFFFFF);
-  static const Color border = Color(0x14FFFFFF);
-  static const Color borderGold = Color(0x30C8860A);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color greyText = Color(0xFF8E8E93);
-  static const Color accentDefault = Color(0xFFC8860A);
-  static const Color accentGoldLight = Color(0xFFD4A855);
-  static const Color accentGoldDark = Color(0xFF8B5E0A);
-  static const Color surfaceDark = Color(0xFF121220);
-  static const Color surfaceFrosted = Color(0x0DFFFFFF);
-  static const Color gold = Color(0xFFD4A855);
+  // Editorial Sky tokens, light mode.
+  static const Color background = Color(0xFFF4F8FD);
+  static const Color foreground = Color(0xFF0E1A2B);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color cardHover = Color(0xFFEEF5FD);
+  static const Color border = Color(0xFFD9E4F0);
+  static const Color accent = Color(0xFF1D4F8F);
+  static const Color accentHover = Color(0xFF153B6D);
+  static const Color accentSoft = Color(0x171D4F8F);
+  static const Color muted = Color(0xFFE8F0F8);
+  static const Color mutedFg = Color(0xFF47586C);
+  static const Color tagBg = Color(0xFFE8F0F8);
+  static const Color tagText = Color(0xFF33475C);
+  static const Color ink = Color(0xFF0C1626);
+  static const Color paper = Color(0xFFEEF5FD);
+  static const Color ember = Color(0xFF8EC5FF);
+  static const Color danger = Color(0xFFB42318);
+  static const Color success = Color(0xFF1F7A4D);
 
-  /// Gold metallic gradient for premium buttons/badges
-  static const LinearGradient goldGradient = LinearGradient(
+  // Older names kept so existing screens still compile.
+  static const Color bgDark = background;
+  static const Color bgDeepNavy = ink;
+  static const Color bgCard = card;
+  static const Color bgCardElevated = cardHover;
+  static const Color borderGold = border;
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color greyText = mutedFg;
+  static const Color accentDefault = accent;
+  static const Color accentGoldLight = accentHover;
+  static const Color accentGoldDark = Color(0xFF153B6D);
+  static const Color surfaceDark = card;
+  static const Color surfaceFrosted = muted;
+  static const Color gold = accent;
+
+  /// Linear gradient used for large light surfaces only.
+  static const LinearGradient skyGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFFD4A855),
-      Color(0xFFC8860A),
-      Color(0xFFB8760A),
-    ],
-    stops: [0.0, 0.5, 1.0],
+    colors: [Color(0xFFFFFFFF), Color(0xFFF3F8FF), Color(0xFFE6F1FE)],
   );
 
-  /// Frosted glass overlay gradient
   static const LinearGradient frostedGlass = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0x18FFFFFF),
-      Color(0x08FFFFFF),
-    ],
+    colors: [Color(0xFFFFFFFF), Color(0xFFEEF5FD)],
   );
 
-  static TextTheme get _textTheme {
-    final cormorant = GoogleFonts.cormorantGaramondTextTheme();
-    final jakarta = GoogleFonts.plusJakartaSansTextTheme();
-    final space = GoogleFonts.spaceGroteskTextTheme();
+  /// Light card wash tinted with a drink accent color.
+  /// Neutral white/grey wash for product surfaces.
+  /// Drink flavor colors are never used on UI surfaces; only the product
+  /// photos keep their own colors.
+  static LinearGradient flavorWash(Color flavor, {double strength = 0.18}) {
+    return const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFFFFFF), Color(0xFFF6F9FC), Color(0xFFE8EFF6)],
+      stops: [0.0, 0.55, 1.0],
+    );
+  }
 
-    return jakarta.copyWith(
-      // Headings - Cormorant Garant (luxury serif)
-      displayLarge: cormorant.displayLarge?.copyWith(
-        letterSpacing: -1.0,
-        fontWeight: FontWeight.w600,
+  static TextTheme get _textTheme {
+    final sans = GoogleFonts.bricolageGrotesqueTextTheme();
+    final mono = GoogleFonts.ibmPlexMonoTextTheme();
+
+    return sans.copyWith(
+      displayLarge: sans.displayLarge?.copyWith(
+        color: foreground,
+        letterSpacing: -0.04 * 57,
+        fontWeight: FontWeight.w800,
+        height: 0.95,
       ),
-      displayMedium: cormorant.displayMedium?.copyWith(
-        letterSpacing: -0.8,
-        fontWeight: FontWeight.w600,
+      displayMedium: sans.displayMedium?.copyWith(
+        color: foreground,
+        letterSpacing: -0.04 * 45,
+        fontWeight: FontWeight.w800,
+        height: 0.95,
       ),
-      displaySmall: cormorant.displaySmall?.copyWith(
-        letterSpacing: -0.5,
-        fontWeight: FontWeight.w600,
+      displaySmall: sans.displaySmall?.copyWith(
+        color: foreground,
+        letterSpacing: -0.03 * 36,
+        fontWeight: FontWeight.w800,
+        height: 1.0,
       ),
-      headlineLarge: cormorant.headlineLarge?.copyWith(
-        letterSpacing: -0.5,
-        fontWeight: FontWeight.w600,
-      ),
-      headlineMedium: cormorant.headlineMedium?.copyWith(
-        letterSpacing: -0.3,
-        fontWeight: FontWeight.w600,
-      ),
-      headlineSmall: cormorant.headlineSmall?.copyWith(
-        letterSpacing: -0.3,
-        fontWeight: FontWeight.w600,
-      ),
-      titleLarge: cormorant.titleLarge?.copyWith(
+      headlineLarge: sans.headlineLarge?.copyWith(
+        color: foreground,
+        letterSpacing: -0.03 * 32,
         fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
+        height: 1.05,
       ),
-      titleMedium: cormorant.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-      // Body - Plus Jakarta Sans
-      bodyLarge: jakarta.bodyLarge?.copyWith(
-        color: white,
+      headlineMedium: sans.headlineMedium?.copyWith(
+        color: foreground,
+        letterSpacing: -0.03 * 28,
+        fontWeight: FontWeight.w700,
+        height: 1.08,
+      ),
+      headlineSmall: sans.headlineSmall?.copyWith(
+        color: foreground,
+        letterSpacing: -0.02 * 24,
+        fontWeight: FontWeight.w700,
+        height: 1.1,
+      ),
+      titleLarge: sans.titleLarge?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.02 * 22,
+      ),
+      titleMedium: sans.titleMedium?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w600,
+      ),
+      titleSmall: sans.titleSmall?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w600,
+      ),
+      bodyLarge: sans.bodyLarge?.copyWith(
+        color: foreground,
+        height: 1.55,
+        fontSize: 16,
+      ),
+      bodyMedium: sans.bodyMedium?.copyWith(
+        color: foreground,
         height: 1.5,
-        fontSize: 15,
-      ),
-      bodyMedium: jakarta.bodyMedium?.copyWith(
-        color: white,
-        height: 1.4,
         fontSize: 14,
       ),
-      bodySmall: jakarta.bodySmall?.copyWith(
-        color: greyText,
-        height: 1.4,
+      bodySmall: sans.bodySmall?.copyWith(
+        color: mutedFg,
+        height: 1.45,
         fontSize: 12,
       ),
-      // Labels - Plus Jakarta Sans with tracking
-      labelLarge: jakarta.labelLarge?.copyWith(
+      labelLarge: sans.labelLarge?.copyWith(
+        color: foreground,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
+        letterSpacing: 0.1,
+        fontSize: 13,
       ),
-      labelMedium: jakarta.labelMedium?.copyWith(
-        fontWeight: FontWeight.w500,
-        letterSpacing: 1.5,
+      labelMedium: sans.labelMedium?.copyWith(
+        color: mutedFg,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.3,
         fontSize: 11,
       ),
-      // Numbers override - Space Grotesk
-      titleSmall: space.titleSmall?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+      labelSmall: mono.labelSmall?.copyWith(
+        color: mutedFg,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 1.2,
+        fontSize: 10,
       ),
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
+    final textTheme = _textTheme;
+
     return ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: bgDark,
-      primaryColor: accentDefault,
-      textTheme: _textTheme,
-      colorScheme: const ColorScheme.dark(
-        primary: accentDefault,
-        surface: bgDark,
-        onSurface: white,
+      useMaterial3: true,
+      brightness: Brightness.light,
+      // Transparent so the shared EditorialBackdrop shows behind every page.
+      scaffoldBackgroundColor: Colors.transparent,
+      canvasColor: background,
+      primaryColor: accent,
+      textTheme: textTheme,
+      colorScheme: const ColorScheme.light(
+        primary: accent,
+        onPrimary: Colors.white,
+        secondary: accentHover,
+        onSecondary: Colors.white,
+        surface: card,
+        onSurface: foreground,
+        outline: border,
+        error: danger,
       ),
+      iconTheme: const IconThemeData(color: foreground),
+      dividerTheme: const DividerThemeData(color: border, thickness: 1),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
+        foregroundColor: foreground,
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(0xFF12121C),
-        selectedItemColor: accentDefault,
-        unselectedItemColor: greyText,
-        type: BottomNavigationBarType.fixed,
-        elevation: 0,
-      ),
+      // Primary pill: navy ink fill, paper text, no glow.
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: accentDefault,
-          foregroundColor: white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
+          backgroundColor: foreground,
+          foregroundColor: paper,
+          disabledBackgroundColor: border,
+          disabledForegroundColor: mutedFg,
           elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+          textStyle: AppFonts.button(fontSize: 15, color: paper),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: foreground,
+          side: const BorderSide(color: border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          textStyle: AppFonts.button(fontSize: 14),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: accent,
+          textStyle: AppFonts.button(fontSize: 14, color: accent),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0x0AFFFFFF),
+        fillColor: card,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: accentDefault, width: 1.5),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: accent, width: 1.5),
         ),
-        labelStyle: GoogleFonts.plusJakartaSans(color: greyText, fontSize: 14),
-        hintStyle: GoogleFonts.plusJakartaSans(color: greyText, fontSize: 14),
+        labelStyle: AppFonts.label(fontSize: 13, color: mutedFg),
+        floatingLabelStyle: AppFonts.label(fontSize: 12, color: accent),
+        hintStyle: AppFonts.body(fontSize: 14, color: mutedFg),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
+          horizontal: 18,
           vertical: 18,
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: ink,
+        contentTextStyle: AppFonts.body(fontSize: 13, color: paper),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        behavior: SnackBarBehavior.floating,
+      ),
       cardTheme: CardThemeData(
-        color: bgCard,
+        color: card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
           side: const BorderSide(color: border),
         ),
         elevation: 0,
       ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: accent),
     );
   }
+
+  /// Kept as an alias so older code can still call `AppTheme.darkTheme`.
+  static ThemeData get darkTheme => lightTheme;
 }

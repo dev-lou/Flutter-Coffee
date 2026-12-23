@@ -1,92 +1,145 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:sqflite_common/sqlite_api.dart' show ConflictAlgorithm;
+import 'package:uuid/uuid.dart';
+
+import '../data/app_database.dart';
 import '../models/user_model.dart';
 
+/// Local email/password auth backed by the SQLite `users` and `session` tables.
 class AuthRepository {
-  final SupabaseClient _supabase = Supabase.instance.client;
+  final AppDatabase _db = AppDatabase.instance;
+  final StreamController<UserModel?> _authController =
+      StreamController<UserModel?>.broadcast();
 
-  User? get currentUser => _supabase.auth.currentUser;
+  UserModel? _currentUser;
+  UserModel? get currentUser => _currentUser;
 
-  Stream<AuthState> get authStateChanges => _supabase.auth.onAuthStateChange;
-
-  Future<bool> signInWithGoogle() async {
-    // Note: On mobile, this usually requires native Google Sign-In setup.
-    // On Web, this redirects to Google.
-    return await _supabase.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: 'io.supabase.brew://login-callback',
-    );
+  Stream<UserModel?> get authStateChanges async* {
+    yield await restoreSession();
+    yield* _authController.stream;
   }
 
-  Future<AuthResponse> signInWithEmail(String email, String password) async {
-    final response = await _supabase.auth.signInWithPassword(
-      email: email,
-      password: password,
+  Future<UserModel?> restoreSession() async {
+    final db = await _db.database;
+    final rows = await db.query('session', where: 'id = 1', limit: 1);
+    final uid = rows.isEmpty ? null : rows.first['uid'] as String?;
+    _currentUser = uid == null ? null : await _loadUser(uid);
+    return _currentUser;
+  }
+
+  Future<UserModel?> signInWithEmail(String email, String password) async {
+    final db = await _db.database;
+    final rows = await db.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [email.trim().toLowerCase()],
+      limit: 1,
     );
-    if (response.user != null) {
-      await _createOrUpdateUserDoc(response.user!);
+    if (rows.isEmpty) throw Exception('Invalid login credentials');
+
+    final row = rows.first;
+    if (row['passwordHash'] != _hash(password)) {
+      throw Exception('Invalid login credentials');
     }
-    return response;
+    return _startSession(row);
   }
 
-  Future<AuthResponse> signUpWithEmail(
+  Future<UserModel?> signUpWithEmail(
     String email,
     String password,
     String name,
   ) async {
-    final response = await _supabase.auth.signUp(
-      email: email,
-      password: password,
-      data: {'full_name': name},
-    );
-    if (response.user != null) {
-      await _createOrUpdateUserDoc(response.user!, name: name);
+    final normalized = email.trim().toLowerCase();
+    if (!normalized.contains('@') || !normalized.contains('.')) {
+      throw Exception('Email address is invalid');
     }
-    return response;
-  }
+    if (password.length < 6) {
+      throw Exception('Password should be at least 6 characters');
+    }
 
-  Future<void> resetPassword(String email) async {
-    await _supabase.auth.resetPasswordForEmail(email);
+    final db = await _db.database;
+    final existing = await db.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [normalized],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) throw Exception('User already registered');
+
+    final user = UserModel(
+      uid: const Uuid().v4(),
+      name: name.trim().isEmpty ? 'Coffee Lover' : name.trim(),
+      email: normalized,
+      brewPoints: 0,
+      tier: 'Bronze',
+      createdAt: DateTime.now(),
+    );
+
+    await db.insert('users', {
+      'uid': user.uid,
+      'name': user.name,
+      'email': user.email,
+      'photoUrl': user.photoUrl,
+      'passwordHash': _hash(password),
+      'brewPoints': user.brewPoints,
+      'tier': user.tier,
+      'createdAt': user.createdAt.toIso8601String(),
+      'favoriteIds': jsonEncode(user.favoriteIds),
+    });
+    _db.notify('users');
+
+    final row = await _loadRow(user.uid);
+    return row == null ? null : _startSession(row);
   }
 
   Future<void> signOut() async {
-    await _supabase.auth.signOut();
-  }
-
-  Future<void> _createOrUpdateUserDoc(User user, {String? name}) async {
-    final userData = await _supabase
-        .from('users')
-        .select()
-        .eq('uid', user.id)
-        .maybeSingle();
-
-    if (userData == null) {
-      final userModel = UserModel(
-        uid: user.id,
-        name: name ?? user.userMetadata?['full_name'] ?? 'Coffee Lover',
-        email: user.email ?? '',
-        photoUrl: user.userMetadata?['avatar_url'] ?? '',
-        brewPoints: 0,
-        tier: 'Bronze',
-        createdAt: DateTime.now(),
-      );
-      await _supabase.from('users').insert(userModel.toMap());
-    } else {
-      await _supabase.from('users').update({
-        'name': name ?? user.userMetadata?['full_name'] ?? userData['name'],
-        'email': user.email ?? userData['email'],
-        'photoUrl': user.userMetadata?['avatar_url'] ?? userData['photoUrl'],
-      }).eq('uid', user.id);
-    }
+    final db = await _db.database;
+    await db.delete('session');
+    _currentUser = null;
+    if (!_authController.isClosed) _authController.add(null);
   }
 
   Stream<UserModel?> getUserStream(String uid) {
-    return _supabase
-        .from('users')
-        .stream(primaryKey: ['uid'])
-        .eq('uid', uid)
-        .map((data) {
-          if (data.isEmpty) return null;
-          return UserModel.fromMap(data.first);
-        });
+    return _db.watch('users', () => _loadUser(uid));
   }
+
+  Future<UserModel?> _startSession(Map<String, Object?> row) async {
+    final uid = row['uid'] as String;
+    final db = await _db.database;
+    await db.insert(
+      'session',
+      {'id': 1, 'uid': uid},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    final user = _userFromRow(row);
+    _currentUser = user;
+    if (!_authController.isClosed) _authController.add(user);
+    return user;
+  }
+
+  Future<Map<String, Object?>?> _loadRow(String uid) async {
+    final db = await _db.database;
+    final rows = await db.query(
+      'users',
+      where: 'uid = ?',
+      whereArgs: [uid],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<UserModel?> _loadUser(String uid) async {
+    final row = await _loadRow(uid);
+    return row == null ? null : _userFromRow(row);
+  }
+
+  UserModel _userFromRow(Map<String, Object?> row) {
+    return UserModel.fromMap(Map<String, dynamic>.from(row));
+  }
+
+  String _hash(String password) =>
+      sha256.convert(utf8.encode(password)).toString();
 }

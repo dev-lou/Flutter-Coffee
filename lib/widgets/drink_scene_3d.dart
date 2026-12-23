@@ -88,6 +88,30 @@ class _DrinkScene3DState extends State<DrinkScene3D> {
             isBackground: false,
             morph: morph,
           ),
+
+          // ── Bottom mist: hides any hard image edge under the scene ──
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: h * 0.14,
+            child: const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x00F8FAFD),
+                      Color(0xBFF8FAFD),
+                      Color(0xFFF8FAFD),
+                    ],
+                    stops: [0.0, 0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -127,7 +151,9 @@ class _SplashLayer extends StatelessWidget {
               path: drink.splashPath,
               width: w * 1.18,
               height: h * 0.82,
-              blur: 0.4,
+              // No blur filter here: blurred layers on web can leak a 1px
+              // edge line while the layer moves.
+              blur: 0,
             ),
           ),
         ),
@@ -346,18 +372,36 @@ class _FadeEdgeImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Two masks: a radial feather for the sides and a vertical feather that
+    // fully clears the top and bottom edges. Without the bottom fade the
+    // PNG's cut-off reflection edge shows as a thin horizontal line while
+    // the layer moves in parallax.
     Widget img = ShaderMask(
-      shaderCallback: (Rect bounds) => const RadialGradient(
-        colors: [Colors.black, Colors.black, Colors.transparent],
-        stops: [0.0, 0.56, 1.0],
-      ).createShader(bounds),
       blendMode: BlendMode.dstIn,
-      child: Image.asset(
-        path,
-        width: width,
-        height: height,
-        fit: BoxFit.contain,
-        errorBuilder: (ctx, err, st) => const SizedBox.shrink(),
+      shaderCallback: (Rect bounds) => const RadialGradient(
+        colors: [Colors.white, Colors.white, Colors.transparent],
+        stops: [0.0, 0.62, 1.0],
+      ).createShader(bounds),
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (Rect bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0x00FFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0x00FFFFFF),
+          ],
+          stops: [0.0, 0.10, 0.84, 1.0],
+        ).createShader(bounds),
+        child: Image.asset(
+          path,
+          width: width,
+          height: height,
+          fit: BoxFit.contain,
+          errorBuilder: (ctx, err, st) => const SizedBox.shrink(),
+        ),
       ),
     );
 

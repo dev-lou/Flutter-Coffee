@@ -1,59 +1,90 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'dart:convert';
+
+import '../core/utils/tier_calculator.dart';
+import '../data/app_database.dart';
 import '../models/user_model.dart';
 
 class UserRepository {
-  final SupabaseClient _supabase = Supabase.instance.client;
+  final AppDatabase _db = AppDatabase.instance;
 
   Stream<UserModel?> getUserStream(String uid) {
-    return _supabase
-        .from('users')
-        .stream(primaryKey: ['uid'])
-        .eq('uid', uid)
-        .map((data) {
-          if (data.isEmpty) return null;
-          return UserModel.fromMap(data.first);
-        });
+    return _db.watch('users', () => getUser(uid));
   }
 
   Future<UserModel?> getUser(String uid) async {
-    final data = await _supabase
-        .from('users')
-        .select()
-        .eq('uid', uid)
-        .maybeSingle();
-    if (data == null) return null;
-    return UserModel.fromMap(data);
+    final db = await _db.database;
+    final rows = await db.query(
+      'users',
+      where: 'uid = ?',
+      whereArgs: [uid],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return UserModel.fromMap(Map<String, dynamic>.from(rows.first));
   }
 
   Future<void> updateBrewPoints(String uid, int points) async {
-    await _supabase.from('users').update({'brewPoints': points}).eq('uid', uid);
+    final db = await _db.database;
+    await db.update(
+      'users',
+      {'brewPoints': points},
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+    _db.notify('users');
   }
 
   Future<void> updateTier(String uid, String tier) async {
-    await _supabase.from('users').update({'tier': tier}).eq('uid', uid);
+    final db = await _db.database;
+    await db.update(
+      'users',
+      {'tier': tier},
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+    _db.notify('users');
   }
 
   Future<void> toggleFavorite(String uid, String drinkId) async {
-    await _supabase.rpc(
-      'toggle_favorite',
-      params: {'p_user_id': uid, 'p_drink_id': drinkId},
+    final db = await _db.database;
+    final rows = await db.query(
+      'users',
+      columns: ['favoriteIds'],
+      where: 'uid = ?',
+      whereArgs: [uid],
+      limit: 1,
     );
+    if (rows.isEmpty) return;
+
+    final favorites = List<String>.from(
+      jsonDecode(rows.first['favoriteIds'] as String? ?? '[]'),
+    );
+    if (favorites.contains(drinkId)) {
+      favorites.remove(drinkId);
+    } else {
+      favorites.add(drinkId);
+    }
+
+    await db.update(
+      'users',
+      {'favoriteIds': jsonEncode(favorites)},
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+    _db.notify('users');
   }
 
   Future<void> addPoints(String uid, int currentPoints, int pointsToAdd) async {
     final newPoints = currentPoints + pointsToAdd;
-    String tier;
-    if (newPoints >= 500) {
-      tier = 'Platinum';
-    } else if (newPoints >= 200) {
-      tier = 'Gold';
-    } else {
-      tier = 'Bronze';
-    }
+    final tier = TierCalculator.calculate(newPoints);
 
-    await _supabase
-        .from('users')
-        .update({'brewPoints': newPoints, 'tier': tier})
-        .eq('uid', uid);
+    final db = await _db.database;
+    await db.update(
+      'users',
+      {'brewPoints': newPoints, 'tier': tier},
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+    _db.notify('users');
   }
 }

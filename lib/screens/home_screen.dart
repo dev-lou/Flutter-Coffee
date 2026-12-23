@@ -9,6 +9,7 @@ import '../providers/drinks_provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/morph_animation.dart';
 import '../widgets/bottom_nav.dart';
+import '../widgets/app_button.dart';
 import '../widgets/floating_arrows.dart';
 import '../widgets/geometric_pattern.dart';
 import '../widgets/drink_scene_3d.dart';
@@ -96,7 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           child: Icon(
             Icons.local_cafe,
             size: 64,
-            color: Colors.white.withValues(alpha: 0.15),
+            color: AppTheme.foreground.withValues(alpha: 0.15),
           ),
         ),
       );
@@ -109,24 +110,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return Scaffold(
       extendBody: true,
       bottomNavigationBar: const BottomNav(currentIndex: 0),
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOutCubic,
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.3),
-            radius: 1.6,
-            colors: [colors.bgFrom, colors.bgTo],
-          ),
-        ),
+      body: Container(
+        color: Colors.transparent,
         child: SafeArea(
           child: Stack(
             children: [
-              // Geometric diamond pattern background
+              // Home-specific geometric diamond pattern; the shared
+              // EditorialBackdrop already supplies grain, dots and the LOU word.
               Positioned.fill(
                 child: GeometricPatternBackground(
-                  color: colors.accent,
-                  opacity: 0.035,
+                  color: AppTheme.accent,
+                  opacity: 0.03,
                 ),
               ),
               Positioned.fill(
@@ -154,8 +148,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               height: 8,
                               decoration: BoxDecoration(
                                 color: isActive
-                                    ? colors.accent
-                                    : colors.accent.withValues(alpha: 0.2),
+                                    ? AppTheme.accent
+                                    : AppTheme.border,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                             );
@@ -248,33 +242,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Welcome back,',
-                                    style: AppFonts.label(
-                                      fontSize: 10,
-                                      color: Colors.white.withValues(alpha: 0.4),
-                                      letterSpacing: 0.8,
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth:
+                                      MediaQuery.of(context).size.width * 0.28,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Welcome back,',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppFonts.body(
+                                        fontSize: 11,
+                                        color: AppTheme.mutedFg,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    user.value?.name.split(' ').first ?? 'Lou',
-                                    style: AppFonts.body(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      user.value?.name.split(' ').first ?? 'Lou',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppFonts.body(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppTheme.foreground,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                               Row(
                                 children: [
                                   _PointsBadge(
                                     points: user.value?.brewPoints ?? 0,
-                                    accentColor: colors.accent,
                                   ),
                                   const SizedBox(width: 8),
                                   GestureDetector(
@@ -282,20 +284,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                         .read(authRepositoryProvider)
                                         .signOut(),
                                     child: Container(
-                                      width: 36,
-                                      height: 36,
+                                      width: 38,
+                                      height: 38,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.05),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.06),
-                                        ),
+                                        color: AppTheme.card,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: AppTheme.border),
                                       ),
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.logout_rounded,
-                                        color: Colors.white.withValues(alpha: 0.5),
-                                        size: 16,
+                                        color: AppTheme.mutedFg,
+                                        size: 17,
                                       ),
                                     ),
                                   ),
@@ -317,7 +316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 right: 6,
                 top: MediaQuery.of(context).size.height * 0.25,
                 child: FloatingArrows(
-                  color: colors.accent,
+                  color: AppTheme.accent,
                   visible: _arrowsVisible,
                   showLeft: ci > 0,
                   showRight: ci < drinks.length - 1,
@@ -369,10 +368,8 @@ class _DrinkInfo extends StatelessWidget {
           Text(
             drink.subTitle,
             style: AppFonts.body(
-              fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.45),
-              letterSpacing: 0.5,
-              fontWeight: FontWeight.w300,
+              fontSize: 15,
+              color: AppTheme.mutedFg,
             ),
           ),
           const SizedBox(height: 6),
@@ -387,23 +384,20 @@ class _DrinkInfo extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.star_rounded, color: colors.accent, size: 16),
+                  const Icon(Icons.star_rounded, color: AppTheme.accent, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     '${drink.rating} (${drink.totalOrders} orders)',
                     style: AppFonts.body(
-                      fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 13,
+                      color: AppTheme.mutedFg,
                     ),
                   ),
                 ],
               ),
               Text(
                 'from ₱${drink.price['S']?.toStringAsFixed(0) ?? '0'}',
-                style: AppFonts.price(
-                  fontSize: 16,
-                  color: colors.accent.withValues(alpha: 0.8),
-                ),
+                style: AppFonts.price(fontSize: 17),
               ),
             ],
           ),
@@ -417,22 +411,23 @@ class _DrinkInfo extends StatelessWidget {
             children: drink.tags.map((tag) {
               return Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 7,
+                  horizontal: 12,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.accent.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(20),
+                  color: AppTheme.tagBg,
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: colors.accent.withValues(alpha: 0.25),
+                    color: AppTheme.border.withValues(alpha: 0.8),
                   ),
                 ),
                 child: Text(
                   tag,
                   style: AppFonts.label(
                     fontSize: 11,
-                    color: colors.accent.withValues(alpha: 0.9),
-                    letterSpacing: 0.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.tagText,
+                    letterSpacing: 0.1,
                   ),
                 ),
               );
@@ -440,60 +435,8 @@ class _DrinkInfo extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Modern Pill Order button
-          GestureDetector(
-            onTap: onTapDetails,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    const Color(0xFFD4A855),
-                    colors.accent,
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.35),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.1),
-                    blurRadius: 40,
-                    spreadRadius: 2,
-                  ),
-                ],
-                border: Border.all(
-                  color: const Color(0xFFD4A855).withValues(alpha: 0.4),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Order Now',
-                    style: AppFonts.label(
-                      fontSize: 13,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                ],
-              ),
-            ),
-          ),
+          // Primary pill button
+          AppButton(label: 'Order Now', onTap: onTapDetails),
         ],
       ),
     );
@@ -502,26 +445,25 @@ class _DrinkInfo extends StatelessWidget {
 
 class _PointsBadge extends StatelessWidget {
   final int points;
-  final Color accentColor;
 
-  const _PointsBadge({required this.points, required this.accentColor});
+  const _PointsBadge({required this.points});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accentColor.withValues(alpha: 0.12)),
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppTheme.border),
       ),
       child: Row(
         children: [
-          Icon(Icons.star_rounded, color: accentColor, size: 14),
+          const Icon(Icons.star_rounded, color: AppTheme.accent, size: 15),
           const SizedBox(width: 5),
           Text(
             '$points',
-            style: AppFonts.price(fontSize: 13, color: accentColor),
+            style: AppFonts.price(fontSize: 13),
           ),
         ],
       ),

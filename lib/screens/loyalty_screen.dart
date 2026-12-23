@@ -4,10 +4,12 @@ import '../providers/auth_provider.dart';
 import '../providers/rewards_provider.dart';
 import '../repositories/rewards_repository.dart';
 import '../core/utils/tier_calculator.dart';
+import '../core/theme/app_theme.dart';
+import '../models/reward_model.dart';
 import '../widgets/reward_card.dart';
 import '../widgets/bottom_nav.dart';
 
-const _accent = Color(0xFFC8860A);
+const _accent = AppTheme.accentDefault;
 
 class LoyaltyScreen extends ConsumerStatefulWidget {
   const LoyaltyScreen({super.key});
@@ -39,6 +41,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
   Widget build(BuildContext context) {
     final user = ref.watch(userDocProvider);
     final rewardsAsync = ref.watch(rewardsStreamProvider);
+    final userRewardsAsync = ref.watch(userRewardsProvider);
     final points = user.value?.brewPoints ?? 0;
     final tier = user.value?.tier ?? 'Bronze';
     final progress = TierCalculator.tierProgress(points);
@@ -67,13 +70,12 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                   parent: _entryController,
                   curve: const Interval(0.0, 0.3),
                 ),
-                child: const Text(
-                  'Rewards',
-                  style: TextStyle(
-                    color: Colors.white,
+                child: Text(
+                  'REWARDS',
+                  style: AppFonts.heading(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'serif',
+                    letterSpacing: -0.02,
                   ),
                 ),
               ),
@@ -107,19 +109,42 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
               ),
               const SizedBox(height: 28),
 
+              // Owned / redeemed rewards
+              FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: _entryController,
+                  curve: const Interval(0.2, 0.45),
+                ),
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.15),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: _entryController,
+                      curve: const Interval(0.2, 0.45),
+                    ),
+                  ),
+                  child: _OwnedRewardsSection(
+                    userRewardsAsync: userRewardsAsync,
+                    rewards: rewardsAsync.value ?? const [],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+
               // Redeemable rewards header
               FadeTransition(
                 opacity: CurvedAnimation(
                   parent: _entryController,
                   curve: const Interval(0.3, 0.5),
                 ),
-                child: const Text(
-                  'Redeem Rewards',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
+                child: Text(
+                  'REDEEM REWARDS',
+                  style: AppFonts.heading(
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'serif',
+                    letterSpacing: -0.02,
                   ),
                 ),
               ),
@@ -135,7 +160,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                 error: (e, _) => Center(
                   child: Text(
                     'Error: $e',
-                    style: const TextStyle(color: Colors.redAccent),
+                    style: const TextStyle(color: AppTheme.danger),
                   ),
                 ),
                 data: (rewards) {
@@ -146,7 +171,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                         child: Text(
                           'No rewards available yet',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.35),
+                            color: AppTheme.foreground.withValues(alpha: 0.35),
                           ),
                         ),
                       ),
@@ -157,11 +182,11 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 230,
+                          mainAxisExtent: 232,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 0.85,
                         ),
                     itemCount: rewards.length,
                     itemBuilder: (context, index) {
@@ -242,7 +267,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
             content: Text(
               'Failed: ${e.toString().replaceAll('Exception: ', '')}',
             ),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppTheme.danger,
           ),
         );
       }
@@ -273,7 +298,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                     vertical: 32,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A1A24),
+                    color: AppTheme.card,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: _accent.withValues(alpha: 0.15)),
                     boxShadow: [
@@ -317,7 +342,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                       const Text(
                         'Redeemed!',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppTheme.foreground,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                         ),
@@ -326,7 +351,7 @@ class _LoyaltyScreenState extends ConsumerState<LoyaltyScreen>
                       Text(
                         title,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.5),
+                          color: AppTheme.foreground.withValues(alpha: 0.5),
                           fontSize: 14,
                         ),
                         textAlign: TextAlign.center,
@@ -491,20 +516,20 @@ class _ShimmerPointsCardState extends State<_ShimmerPointsCard>
             curve: Curves.easeOutCubic,
             builder: (_, val, __) => Text(
               '$val',
-              style: const TextStyle(
+              style: AppFonts.heading(
+                fontSize: 56,
+                fontWeight: FontWeight.w800,
                 color: _accent,
-                fontSize: 52,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'serif',
+                letterSpacing: -0.04 * 56,
               ),
             ),
           ),
           Text(
-            'Brew Points',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.4),
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+            'BREW POINTS',
+            style: AppFonts.label(
+              fontSize: 11,
+              color: AppTheme.mutedFg,
+              letterSpacing: 2.0,
             ),
           ),
           const SizedBox(height: 24),
@@ -521,7 +546,7 @@ class _ShimmerPointsCardState extends State<_ShimmerPointsCard>
                   child: LinearProgressIndicator(
                     value: val,
                     minHeight: 8,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    backgroundColor: AppTheme.foreground.withValues(alpha: 0.06),
                     valueColor: const AlwaysStoppedAnimation<Color>(_accent),
                   ),
                 ),
@@ -530,7 +555,7 @@ class _ShimmerPointsCardState extends State<_ShimmerPointsCard>
                   Text(
                     '${widget.nextTier} points to ${widget.nextTierName}',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: AppTheme.foreground.withValues(alpha: 0.35),
                       fontSize: 12,
                     ),
                   )
@@ -544,6 +569,174 @@ class _ShimmerPointsCardState extends State<_ShimmerPointsCard>
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+// ─── Owned (redeemed) rewards ─────────────────────────────────────────────
+
+
+class _OwnedRewardsSection extends StatelessWidget {
+  final AsyncValue<List<UserRewardModel>> userRewardsAsync;
+  final List<RewardModel> rewards;
+
+  const _OwnedRewardsSection({
+    required this.userRewardsAsync,
+    required this.rewards,
+  });
+
+  IconData _iconForType(String type) {
+    switch (type) {
+      case 'free_drink':
+        return Icons.local_cafe_outlined;
+      case 'free_pastry':
+        return Icons.cookie_outlined;
+      case 'voucher':
+        return Icons.confirmation_number_outlined;
+      case 'birthday':
+        return Icons.cake_outlined;
+      default:
+        return Icons.card_giftcard_outlined;
+    }
+  }
+
+  String _formatDate(DateTime dt) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rewardById = {for (final r in rewards) r.id: r};
+    const accent = AppTheme.accentDefault;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'MY REWARDS',
+          style: AppFonts.heading(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.02),
+        ),
+        const SizedBox(height: 12),
+        userRewardsAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: accent))),
+          ),
+          error: (e, _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text('Could not load your rewards', style: TextStyle(color: AppTheme.foreground.withValues(alpha: 0.4), fontSize: 13)),
+          ),
+          data: (owned) {
+            if (owned.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: AppTheme.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppTheme.border)),
+                child: Row(
+                  children: [
+                    Container(width: 40, height: 40, decoration: BoxDecoration(color: AppTheme.muted, shape: BoxShape.circle), child: const Icon(Icons.card_giftcard_outlined, color: AppTheme.mutedFg, size: 20)),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('No redeemed rewards yet. Redeem one below.', style: TextStyle(color: AppTheme.foreground.withValues(alpha: 0.45), fontSize: 13))),
+                  ],
+                ),
+              );
+            }
+            return Column(
+              children: owned.map((ur) {
+                final reward = rewardById[ur.rewardId];
+                final title = reward?.title ?? 'Reward';
+                final description = reward?.description ?? '';
+                final type = reward?.type ?? 'default';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _OwnedRewardCard(
+                    icon: _iconForType(type),
+                    title: title,
+                    description: description,
+                    redeemedAt: _formatDate(ur.redeemedAt),
+                    isUsed: ur.isUsed,
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _OwnedRewardCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String redeemedAt;
+  final bool isUsed;
+
+  const _OwnedRewardCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.redeemedAt,
+    required this.isUsed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF0E1A2B).withValues(alpha: 0.04), blurRadius: 16, spreadRadius: -10, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: isUsed ? AppTheme.muted : AppTheme.accentSoft,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: isUsed ? AppTheme.border : AppTheme.accent.withValues(alpha: 0.4)),
+            ),
+            child: Icon(icon, color: isUsed ? AppTheme.mutedFg : AppTheme.accent, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.heading(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.foreground)),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFonts.body(fontSize: 12, color: AppTheme.mutedFg)),
+                ],
+                const SizedBox(height: 4),
+                Text('Redeemed $redeemedAt', style: AppFonts.label(fontSize: 10, color: AppTheme.mutedFg, letterSpacing: 0.6)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: isUsed ? AppTheme.muted : AppTheme.accentSoft,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: isUsed ? AppTheme.border : AppTheme.accent.withValues(alpha: 0.4)),
+            ),
+            child: Text(
+              isUsed ? 'USED' : 'UNUSED',
+              style: AppFonts.label(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: isUsed ? AppTheme.mutedFg : AppTheme.accent),
             ),
           ),
         ],

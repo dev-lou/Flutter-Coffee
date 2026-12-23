@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class UserModel {
   final String uid;
   final String name;
@@ -19,6 +21,9 @@ class UserModel {
     this.favoriteIds = const [],
   }) : createdAt = createdAt ?? DateTime.now();
 
+  /// Short alias for [uid].
+  String get id => uid;
+
   factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       uid: map['uid'] ?? '',
@@ -30,7 +35,9 @@ class UserModel {
       createdAt: map['createdAt'] != null 
           ? DateTime.parse(map['createdAt'] as String) 
           : DateTime.now(),
-      favoriteIds: List<String>.from(map['favoriteIds'] ?? []),
+      favoriteIds: map['favoriteIds'] is String
+          ? List<String>.from(jsonDecode(map['favoriteIds'] as String))
+          : List<String>.from(map['favoriteIds'] ?? []),
     );
   }
 

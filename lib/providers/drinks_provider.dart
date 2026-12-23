@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/drink_model.dart';
 import '../data/drinks_data.dart';
 
-// Hardcoded drinks — no Supabase needed for display data
+// Hardcoded drinks — no database needed for display data
 final drinksProvider = Provider<List<DrinkModel>>((ref) {
   return DrinkData.drinks;
 });

@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/order_provider.dart';
+import '../core/theme/app_theme.dart';
 import '../widgets/bottom_nav.dart';
+import '../widgets/app_button.dart';
 
-const _accent = Color(0xFFC8860A);
+const _accent = AppTheme.accentDefault;
 
 class TrackingScreen extends ConsumerStatefulWidget {
   const TrackingScreen({super.key});
@@ -65,7 +67,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
           error: (e, _) => Center(
             child: Text(
               'Error: $e',
-              style: const TextStyle(color: Colors.redAccent),
+              style: const TextStyle(color: AppTheme.danger),
             ),
           ),
           data: (order) {
@@ -107,13 +109,12 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       parent: _staggerController,
                       curve: const Interval(0.0, 0.4),
                     ),
-                    child: const Text(
-                      'Order Tracking',
-                      style: TextStyle(
-                        color: Colors.white,
+                    child: Text(
+                      'ORDER TRACKING',
+                      style: AppFonts.heading(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
-                        fontFamily: 'serif',
+                        letterSpacing: -0.02,
                       ),
                     ),
                   ),
@@ -126,7 +127,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     child: Text(
                       'Order #${order.orderId.substring(0, 8).toUpperCase()}',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: AppTheme.foreground.withValues(alpha: 0.35),
                         fontSize: 13,
                         letterSpacing: 0.5,
                       ),
@@ -154,11 +155,19 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: _accent.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: _accent.withValues(alpha: 0.12),
-                          ),
+                          color: AppTheme.card,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppTheme.border),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0E1A2B).withValues(
+                                alpha: 0.05,
+                              ),
+                              blurRadius: 22,
+                              spreadRadius: -12,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -182,7 +191,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   Text(
                                     'Your Barista',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(
+                                      color: AppTheme.foreground.withValues(
                                         alpha: 0.4,
                                       ),
                                       fontSize: 12,
@@ -192,7 +201,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   Text(
                                     order.barista,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: AppTheme.foreground,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -220,7 +229,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   const Text(
                                     '4.9',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: AppTheme.foreground,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -253,16 +262,26 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   vertical: 20,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: _accent.withValues(
-                                    alpha: 0.04 + _pulseController.value * 0.03,
-                                  ),
-                                  borderRadius: BorderRadius.circular(24),
+                                  color: AppTheme.card,
+                                  borderRadius: BorderRadius.circular(28),
                                   border: Border.all(
                                     color: _accent.withValues(
                                       alpha:
-                                          0.1 + _pulseController.value * 0.05,
+                                          0.25 + _pulseController.value * 0.25,
                                     ),
                                   ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: _accent.withValues(
+                                        alpha:
+                                            0.08 +
+                                            _pulseController.value * 0.06,
+                                      ),
+                                      blurRadius: 30,
+                                      spreadRadius: -8,
+                                      offset: const Offset(0, 14),
+                                    ),
+                                  ],
                                 ),
                                 child: child,
                               );
@@ -274,12 +293,11 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                   child: Text(
                                     _formatTime(_remainingSeconds),
                                     key: ValueKey(_remainingSeconds),
-                                    style: const TextStyle(
+                                    style: AppFonts.price(
+                                      fontSize: 46,
+                                      fontWeight: FontWeight.w600,
                                       color: _accent,
-                                      fontSize: 48,
-                                      fontWeight: FontWeight.w700,
-                                      fontFamily: 'serif',
-                                      letterSpacing: 2,
+                                      letterSpacing: -0.02,
                                     ),
                                   ),
                                 ),
@@ -287,7 +305,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                 Text(
                                   'Estimated time remaining',
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.35),
+                                    color: AppTheme.foreground.withValues(alpha: 0.35),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -338,7 +356,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                     decoration: BoxDecoration(
                                       color: i <= stepIndex
                                           ? _accent.withValues(alpha: 0.4)
-                                          : Colors.white.withValues(
+                                          : AppTheme.foreground.withValues(
                                               alpha: 0.06,
                                             ),
                                       borderRadius: BorderRadius.circular(1),
@@ -375,10 +393,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.02),
+                        color: AppTheme.foreground.withValues(alpha: 0.02),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: AppTheme.foreground.withValues(alpha: 0.05),
                         ),
                       ),
                       child: Column(
@@ -387,7 +405,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                           const Text(
                             'Order Summary',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.foreground,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -411,7 +429,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                     Text(
                                       '${e.value.quantity}× ${e.value.name} (${e.value.size})',
                                       style: TextStyle(
-                                        color: Colors.white.withValues(
+                                        color: AppTheme.foreground.withValues(
                                           alpha: 0.5,
                                         ),
                                         fontSize: 13,
@@ -421,7 +439,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                                     Text(
                                       '₱${(e.value.price * e.value.quantity).toStringAsFixed(0)}',
                                       style: const TextStyle(
-                                        color: Colors.white,
+                                        color: AppTheme.foreground,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -434,7 +452,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                           Container(
                             margin: const EdgeInsets.only(top: 6),
                             height: 0.5,
-                            color: Colors.white.withValues(alpha: 0.08),
+                            color: AppTheme.foreground.withValues(alpha: 0.08),
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -443,7 +461,7 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                               const Text(
                                 'Total',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: AppTheme.foreground,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -471,39 +489,10 @@ class _TrackingScreenState extends ConsumerState<TrackingScreen>
                         parent: _staggerController,
                         curve: const Interval(0.85, 1.0),
                       ),
-                      child: Container(
-                        width: double.infinity,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          gradient: const LinearGradient(
-                            colors: [_accent, Color(0xFFE09A10)],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _accent.withValues(alpha: 0.3),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () => context.go('/menu'),
-                            child: const Center(
-                              child: Text(
-                                'Order Again',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      child: AppButton(
+                        expand: true,
+                        label: 'Order Again',
+                        onTap: () => context.go('/menu'),
                       ),
                     ),
                   const SizedBox(height: 32),
@@ -547,12 +536,12 @@ class _PremiumStatusStep extends StatelessWidget {
       decoration: BoxDecoration(
         color: isActive
             ? _accent.withValues(alpha: 0.06)
-            : Colors.white.withValues(alpha: 0.02),
+            : AppTheme.foreground.withValues(alpha: 0.02),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isActive
               ? _accent.withValues(alpha: 0.2)
-              : Colors.white.withValues(alpha: 0.04),
+              : AppTheme.foreground.withValues(alpha: 0.04),
         ),
         boxShadow: isActive
             ? [
@@ -573,14 +562,14 @@ class _PremiumStatusStep extends StatelessWidget {
             decoration: BoxDecoration(
               color: isCompleted || isActive
                   ? _accent.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.04),
+                  : AppTheme.foreground.withValues(alpha: 0.04),
               shape: BoxShape.circle,
             ),
             child: Icon(
               isCompleted ? Icons.check_circle : icon,
               color: isCompleted || isActive
                   ? _accent
-                  : Colors.white.withValues(alpha: 0.25),
+                  : AppTheme.foreground.withValues(alpha: 0.25),
               size: 20,
             ),
           ),
@@ -593,8 +582,8 @@ class _PremiumStatusStep extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: isActive || isCompleted
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.35),
+                        ? AppTheme.foreground
+                        : AppTheme.foreground.withValues(alpha: 0.35),
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -605,7 +594,7 @@ class _PremiumStatusStep extends StatelessWidget {
                   style: TextStyle(
                     color: isActive
                         ? _accent.withValues(alpha: 0.8)
-                        : Colors.white.withValues(alpha: 0.25),
+                        : AppTheme.foreground.withValues(alpha: 0.25),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -703,7 +692,7 @@ class _EmptyTrackingState extends State<_EmptyTracking>
             child: const Text(
               'No active order',
               style: TextStyle(
-                color: Colors.white,
+                color: AppTheme.foreground,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -718,7 +707,7 @@ class _EmptyTrackingState extends State<_EmptyTracking>
             child: Text(
               'Place an order to track it here',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: AppTheme.foreground.withValues(alpha: 0.35),
                 fontSize: 13,
               ),
             ),
@@ -729,27 +718,10 @@ class _EmptyTrackingState extends State<_EmptyTracking>
               parent: _c,
               curve: const Interval(0.6, 1.0),
             ),
-            child: GestureDetector(
+            child: AppButton(
+              variant: AppButtonVariant.secondary,
+              label: 'Order Something',
               onTap: () => context.go('/menu'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _accent.withValues(alpha: 0.25)),
-                ),
-                child: const Text(
-                  'Order Something',
-                  style: TextStyle(
-                    color: _accent,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
             ),
           ),
         ],
