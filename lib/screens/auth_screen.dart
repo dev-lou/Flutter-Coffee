@@ -25,7 +25,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
 
   late AnimationController _entryController;
   late AnimationController _bgController;
-  late Animation<double> _logoSlide;
   late Animation<double> _formFade;
   late Animation<double> _formSlide;
 
@@ -42,13 +41,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       vsync: this,
       duration: const Duration(seconds: 8),
     )..repeat();
-
-    _logoSlide = Tween<double>(begin: -40, end: 0).animate(
-      CurvedAnimation(
-        parent: _entryController,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOutCubic),
-      ),
-    );
 
     _formFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
