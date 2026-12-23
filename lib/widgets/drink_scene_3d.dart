@@ -140,21 +140,16 @@ class _SplashLayer extends StatelessWidget {
 
     return Opacity(
       opacity: (morph * morph).clamp(0.0, 1.0),
-      child: OverflowBox(
-        maxWidth: w * 1.2,
-        maxHeight: h * 1.0,
-        child: Transform.translate(
-          offset: Offset(0, -h * 0.04 + parallax),
-          child: Transform.scale(
-            scale: scale,
-            child: _FadeEdgeImage(
-              path: drink.splashPath,
-              width: w * 1.0,
-              height: h * 0.75,
-              // No blur filter here: blurred layers on web can leak a 1px
-              // edge line while the layer moves.
-              blur: 0,
-            ),
+      child: Transform.translate(
+        offset: Offset(0, -h * 0.04 + parallax),
+        child: Transform.scale(
+          scale: scale,
+          child: Image.asset(
+            drink.splashPath,
+            width: w,
+            height: h,
+            fit: BoxFit.cover,
+            errorBuilder: (ctx, err, st) => const SizedBox.shrink(),
           ),
         ),
       ),
@@ -188,13 +183,13 @@ class _CupLayer extends StatelessWidget {
         offset: Offset(0, -floatY + slideIn),
         child: Transform.scale(
           scale: scale,
-          child: Hero(
+                      child: Hero(
             tag: 'drink-cup-${drink.id}',
             child: _FadeEdgeImage(
               path: drink.cupPath,
-              width: w * 1.0,
-              height: h * 0.90,
-              blur: 0, // cup is in razor-sharp focus
+              width: w * 0.70,
+              height: h * 0.70,
+              blur: 0,
             ),
           ),
         ),
@@ -362,12 +357,14 @@ class _IngredientItem extends StatelessWidget {
 class _FadeEdgeImage extends StatelessWidget {
   final String path;
   final double width, height, blur;
+  final BoxFit fit;
 
   const _FadeEdgeImage({
     required this.path,
     required this.width,
     required this.height,
     required this.blur,
+    this.fit = BoxFit.contain,
   });
 
   @override
@@ -380,7 +377,7 @@ class _FadeEdgeImage extends StatelessWidget {
       blendMode: BlendMode.dstIn,
       shaderCallback: (Rect bounds) => const RadialGradient(
         colors: [Colors.white, Colors.white, Colors.transparent],
-        stops: [0.0, 0.96, 1.0],
+        stops: [0.0, 0.62, 1.0],
       ).createShader(bounds),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -399,7 +396,7 @@ class _FadeEdgeImage extends StatelessWidget {
           path,
           width: width,
           height: height,
-          fit: BoxFit.contain,
+          fit: fit,
           errorBuilder: (ctx, err, st) => const SizedBox.shrink(),
         ),
       ),
