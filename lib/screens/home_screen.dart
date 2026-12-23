@@ -280,9 +280,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                   ),
                                   const SizedBox(width: 8),
                                   GestureDetector(
-                                    onTap: () => ref
-                                        .read(authRepositoryProvider)
-                                        .signOut(),
+                                    onTap: () async {
+                                      await ref
+                                          .read(authRepositoryProvider)
+                                          .signOut();
+                                      if (context.mounted) context.go('/auth');
+                                    },
                                     child: Container(
                                       width: 38,
                                       height: 38,

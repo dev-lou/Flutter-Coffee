@@ -20,6 +20,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   final _nameController = TextEditingController();
   bool _isSignUp = false;
   bool _isLoading = false;
+  bool _obscurePassword = true;
   String? _errorMessage;
 
   late AnimationController _entryController;
@@ -161,36 +162,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     child: Column(
                       children: [
                         SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.08,
-                        ),
-
-                        // Logo with slide-in
-                        Transform.translate(
-                          offset: Offset(0, _logoSlide.value),
-                          child: Container(
-                            width: 88,
-                            height: 88,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AppTheme.card,
-                              border: Border.all(
-                                color: AppTheme.accent.withValues(alpha: 0.35),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.accent.withValues(alpha: 0.18),
-                                  blurRadius: 32,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                'assets/logo.png',
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
+                          height: MediaQuery.of(context).size.height * 0.25,
                         ),
 
                         const SizedBox(height: 24),
@@ -253,8 +225,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                 AuthTextField(
                                   controller: _passwordController,
                                   label: 'Password',
-                                  obscureText: true,
+                                  obscureText: _obscurePassword,
                                   prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                      color: AppTheme.mutedFg,
+                                    ),
+                                    onPressed: () => setState(
+                                      () => _obscurePassword = !_obscurePassword,
+                                    ),
+                                  ),
                                 ),
 
                                 // Error
